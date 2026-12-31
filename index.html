@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大小水庫財富精算機</title>
+<style>
+  body {
+    background-color: #0d1117;
+    color: #ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding: 16px;
+    display: flex;
+    justify-content: center;
+    margin: 0;
+  }
+  .container {
+    width: 100%;
+    max-width: 450px;
+    background: #161b22;
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: 0px 8px 32px rgba(0, 0, 0, 0.5);
+    box-sizing: border-box;
+  }
+  .title {
+    text-align: center;
+    color: #ffbc00;
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 6px;
+  }
+  .subtitle {
+    text-align: center;
+    color: #8b949e;
+    font-size: 13px;
+    margin-bottom: 20px;
+  }
+  .section-title {
+    font-size: 17px;
+    font-weight: bold;
+    margin-top: 20px;
+    margin-bottom: 8px;
+    color: #ffffff;
+  }
+  .result-section {
+    display: none;
+    margin-bottom: 24px;
+  }
+  .hero-card {
+    background: linear-gradient(135deg, #1f3a60, #14243b);
+    border: 1px solid #388bfd;
+    border-radius: 12px;
+    padding: 18px;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .hero-label { font-size: 14px; color: #8b949e; }
+  .hero-value { font-size: 32px; font-weight: bold; color: #58a6ff; margin: 8px 0; }
+  .hero-sub { font-size: 13px; color: #ffbc00; }
+
+  .engine-grid { display: flex; flex-direction: column; gap: 12px; }
+  .engine-card {
+    background: #21262d;
+    border: 1px solid #30363d;
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .engine-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    border-bottom: 1px solid #30363d;
+    padding-bottom: 8px;
+  }
+  .engine-badge { font-size: 13px; font-weight: bold; padding: 4px 10px; border-radius: 6px; }
+  .badge-big { background: rgba(255, 188, 0, 0.15); color: #ffbc00; }
+  .badge-small { background: rgba(46, 160, 67, 0.15); color: #3fb950; }
+  
+  .engine-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    margin-bottom: 6px;
+    color: #c9d1d9;
+  }
+  .engine-row span:last-child { font-weight: bold; color: #ffffff; }
+
+  .select-section {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed #30363d;
+  }
+  .select-label {
+    font-size: 13px;
+    color: #58a6ff;
+    font-weight: bold;
+    margin-bottom: 8px;
+    display: block;
+  }
+  .target-select {
+    width: 100%;
+    padding: 12px;
+    background: #0d1117;
+    border: 1px solid #388bfd;
+    border-radius: 8px;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    box-sizing: border-box;
+    outline: none;
+  }
+  .info-callout {
+    background: rgba(56, 139, 253, 0.1);
+    border-left: 3px solid #388bfd;
+    border-radius: 0 8px 8px 0;
+    padding: 10px 12px;
+    margin-top: 10px;
+    font-size: 12px;
+    color: #c9d1d9;
+    line-height: 1.55;
+  }
+  .info-callout strong {
+    color: #58a6ff;
+    display: block;
+    margin-bottom: 3px;
+  }
+
+  .boost-box {
+    background: #0d1117;
+    border: 1px dashed #3fb950;
+    border-radius: 8px;
+    padding: 12px;
+    margin-top: 12px;
+  }
+  .boost-box label {
+    display: block;
+    font-size: 13px;
+    color: #3fb950;
+    margin-bottom: 6px;
+    font-weight: bold;
+  }
+  .boost-input-row { display: flex; gap: 8px; }
+  .boost-input-row input {
+    flex: 1;
+    padding: 10px;
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 6px;
+    color: #ffffff;
+    font-size: 15px;
+    min-width: 0;
+  }
+  .recalc-btn {
+    padding: 10px 14px;
+    background: #238636;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .target-display {
+    font-size: 34px;
+    font-weight: bold;
+    color: #ffbc00;
+    text-align: center;
+    margin: 8px 0;
+  }
+  .target-unit { font-size: 14px; color: #8b949e; text-align: center; margin-bottom: 12px; }
+  .input-group { margin-bottom: 14px; }
+  .input-group label { display: block; margin-bottom: 6px; color: #c9d1d9; font-size: 14px; }
+  .input-group input[type="number"] {
+    width: 100%;
+    padding: 12px;
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    color: white;
+    font-size: 16px;
+    box-sizing: border-box;
+  }
+  .slider-container { margin: 16px 0; }
+  .slider {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 8px;
+    border-radius: 4px;
+    background: #30363d;
+    outline: none;
+    touch-action: pan-x;
+  }
+  .slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #ffbc00;
+    cursor: pointer;
+  }
+  .slider-labels {
+    display: flex;
+    justify-content: space-between;
+    color: #8b949e;
+    font-size: 12px;
+    margin-top: 8px;
+  }
+  .calc-btn {
+    width: 100%;
+    padding: 14px;
+    background: #238636;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 12px;
+  }
+  .consult-btn {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #ffbc00, #ff8c00);
+    color: #0d1117;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 22px;
+    text-align: center;
+    text-decoration: none;
+    display: block;
+    box-sizing: border-box;
+  }
+  .footnote {
+    color: #8b949e;
+    font-size: 11px;
+    margin-top: 18px;
+    text-align: center;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="title">大小水庫財富精算機</div>
+  <div class="subtitle">大水庫穩定生水，自動流入小水庫越滾越大</div>
+
+  <div id="resultSection" class="result-section">
+    <div class="hero-card">
+      <div id="heroTitle" class="hero-label">10 年後大小水庫總水位</div>
+      <div id="totalFinalValue" class="hero-value">4,439,281 元</div>
+      <div id="heroCompareNote" class="hero-sub">✨ 扣除投入本金，淨賺了 2,439,281 元！</div>
+    </div>
+
+    <div class="engine-grid">
+      <div class="engine-card">
+        <div class="engine-header">
+          <span class="engine-badge badge-big">🌊 大水庫（負責生利息的母金）</span>
+        </div>
+        <div class="engine-row">
+          <span>大水庫本金（一直都在）</span>
+          <span id="bigPoolPrincipalDisplay">2,000,000 元</span>
+        </div>
+        <div class="engine-row">
+          <span>每月流出配息（自動灌入小水庫）</span>
+          <span id="monthlyDivDisplay" style="color: #ffbc00;">13,333 元 / 月</span>
+        </div>
+      </div>
+
+      <div class="engine-card">
+        <div class="engine-header">
+          <span class="engine-badge badge-small">💧 小水庫（接收配息・複利滾大）</span>
+          <span id="currentRateBadge" style="font-size: 12px; color: #58a6ff; font-weight: bold;">年化 8.0%</span>
+        </div>
+        <div class="engine-row">
+          <span>每月流入小水庫總金額</span>
+          <span id="totalMonthlyInvestDisplay" style="color: #3fb950;">13,333 元 / 月</span>
+        </div>
+        <div class="engine-row">
+          <span>期滿小水庫累積總水位</span>
+          <span id="smallPoolFinalDisplay">2,439,281 元</span>
+        </div>
+
+        <div class="select-section">
+          <label for="targetSelect" class="select-label">📋 選擇小水庫複利工具（依過去歷史年化參考）：</label>
+          <select id="targetSelect" class="target-select">
+            <option value="base" selected>💧 預設穩健配置（年化 8.0%）</option>
+            <option value="sp500">🌎 美國標普 S&P 500（歷史參考 ~10.0%）</option>
+            <option value="0050">📈 元大台灣 50 / 0050（歷史參考 ~11.0%）</option>
+            <option value="allianz">🏆 安聯台灣科技基金（長期參考 ~15.0%）</option>
+            <option value="tsmc">🔥 台積電龍頭個股（歷史參考 ~20.0%）</option>
+          </select>
+
+          <div id="targetInfoBox" class="info-callout">
+            <strong>💡 穩健平衡基準（年化 8%）</strong>
+            作為資產配置的基礎參考線，適合追求波動溫和、穩步累積水位的規劃目標。
+          </div>
+        </div>
+
+        <div class="boost-box">
+          <label>💡 加速蓄水：每月自己再額外存入多少？(元)</label>
+          <div class="boost-input-row">
+            <input type="number" id="extraMonthlyInput" value="0" step="1000" placeholder="例如輸入 6667">
+            <button type="button" id="recalcBtn" class="recalc-btn">🔄 重新試算</button>
+          </div>
+          <div id="boostHint" style="font-size: 12px; color: #8b949e; margin-top: 6px;">
+            目前純靠大水庫配息流入（無額外自掏腰包）
+          </div>
+        </div>
+      </div>
+    </div>
+    <hr style="border: 0; border-top: 1px solid #30363d; margin-top: 24px;">
+  </div>
+
+  <div class="section-title" style="margin-top: 0;">第一步：設定大水庫資金與時間</div>
+  
+  <label style="color: #c9d1d9; font-size: 14px;">準備放入大水庫的資金</label>
+  <div id="currentCashDisplay" class="target-display">2,000,000</div>
+  <div class="target-unit">元</div>
+
+  <div class="slider-container">
+    <input type="range" id="cashSlider" class="slider" min="100000" max="10000000" step="100000" value="2000000">
+    <div class="slider-labels">
+      <span>10萬</span>
+      <span id="sliderCenterLabel">2,000,000 元</span>
+      <span>1,000萬</span>
+    </div>
+  </div>
+
+  <div class="input-group">
+    <input type="number" id="currentCashInput" value="2000000">
+  </div>
+
+  <div class="input-group">
+    <label>⏳ 預計蓄水年期 (年)</label>
+    <input type="number" id="targetYears" value="10">
+  </div>
+
+  <button type="button" id="mainCalcBtn" class="calc-btn">📊 立即試算大小水庫效益</button>
+
+  <hr style="border: 0; border-top: 1px solid #30363d; margin-top: 24px;">
+
+  <div class="section-title" style="font-size: 15px; color: #8b949e;">大小水庫效率設定 (%)</div>
+  <div style="display: flex; gap: 10px;">
+    <div class="input-group" style="flex: 1;">
+      <label style="font-size: 12px;">大水庫年配息率 (%)</label>
+      <input type="number" id="bigPoolRate" value="8.0" step="0.1">
+    </div>
+    <div class="input-group" style="flex: 1;">
+      <label style="font-size: 12px;">小水庫年複利成長 (%)</label>
+      <input type="number" id="smallPoolRate" value="8.0" step="0.1">
+    </div>
+  </div>
+
+  <a href="https://line.me/ti/p/你的LINEID" target="_blank" class="consult-btn">
+    💬 點我預約・打造專屬大小水庫配置
+  </a>
+
+  <div class="footnote">
+    ※ 標的數值係依據過去長期含息年化報酬之歷史經驗模擬參考，過去績效不代表未來獲利之保證，投資前仍應評估自身風險承受度。
+  </div>
+</div>
+
+<script>
+  var cashSlider = document.getElementById("cashSlider");
+  var currentCashInput = document.getElementById("currentCashInput");
+  var targetYears = document.getElementById("targetYears");
+  var bigPoolRate = document.getElementById("bigPoolRate");
+  var smallPoolRate = document.getElementById("smallPoolRate");
+  var mainCalcBtn = document.getElementById("mainCalcBtn");
+  var recalcBtn = document.getElementById("recalcBtn");
+  var extraMonthlyInput = document.getElementById("extraMonthlyInput");
+  var targetSelect = document.getElementById("targetSelect");
+  var targetInfoBox = document.getElementById("targetInfoBox");
+
+  var targetDatabase = {
+    base: {
+      rate: 8.0,
+      title: "💡 穩健平衡基準（年化 8%）",
+      desc: "作為資產配置的基礎參考線，適合追求波動溫和、穩步累積水位的規劃目標。"
+    },
+    sp500: {
+      rate: 10.0,
+      title: "🌎 美國標普 S&P 500（歷史參考 ~10%）",
+      desc: "涵蓋美國前 500 大龍頭企業，長期受惠於全球經濟成長，是國際公認的長線核心指標。"
+    },
+    "0050": {
+      rate: 11.0,
+      title: "📈 元大台灣 50 / 0050（歷史參考 ~11%）",
+      desc: "網羅台灣市值前 50 大企業，內建汰弱留強機制；且台積電本身就是核心權重，能兼顧分散與參與龍頭。"
+    },
+    allianz: {
+      rate: 15.0,
+      title: "🏆 安聯台灣科技基金（長期參考 ~15%）",
+      desc: "由專業團隊主動精選台灣具競爭力的科技供應鏈，同樣重倉台積電並延伸至供應鏈黑馬，透過定期定額攤平波動。"
+    },
+    tsmc: {
+      rate: 20.0,
+      title: "🔥 台積電龍頭個股（歷史參考 ~20%）",
+      desc: "過去十年複利驚人，但單一個股無「自動淘汰機制」且波動劇烈（回檔常達 30% 以上）。0050 與安聯台灣科技皆已重倉持有台積電，一籃子配置更利於長期抱得住。"
+    }
+  };
+
+  function triggerReset() {
+    document.getElementById("resultSection").style.display = "none";
+    extraMonthlyInput.value = 0;
+  }
+
+  function handleSliderChange() {
+    var val = parseFloat(cashSlider.value) || 0;
+    var formatted = val.toLocaleString();
+    document.getElementById("currentCashDisplay").innerText = formatted;
+    document.getElementById("sliderCenterLabel").innerText = formatted + " 元";
+    currentCashInput.value = val;
+    triggerReset();
+  }
+
+  cashSlider.addEventListener("input", handleSliderChange);
+  cashSlider.addEventListener("change", handleSliderChange);
+
+  currentCashInput.addEventListener("input", function() {
+    var val = parseFloat(this.value) || 0;
+    var formatted = val.toLocaleString();
+    document.getElementById("currentCashDisplay").innerText = formatted;
+    document.getElementById("sliderCenterLabel").innerText = formatted + " 元";
+    cashSlider.value = val;
+    triggerReset();
+  });
+
+  targetYears.addEventListener("input", triggerReset);
+  bigPoolRate.addEventListener("input", triggerReset);
+  smallPoolRate.addEventListener("input", triggerReset);
+
+  targetSelect.addEventListener("change", function() {
+    var key = this.value;
+    var info = targetDatabase[key];
+    if (info) {
+      smallPoolRate.value = info.rate.toFixed(1);
+      targetInfoBox.innerHTML = "<strong>" + info.title + "</strong>" + info.desc;
+      calculateEngine(true, false);
+    }
+  });
+
+  function calculateEngine(isRecalc, shouldScroll) {
+    var principal = parseFloat(currentCashInput.value) || 0;
+    var years = parseInt(targetYears.value) || 0;
+    var bigPoolYield = (parseFloat(bigPoolRate.value) || 0) / 100;
+    var smallPoolReturnVal = parseFloat(smallPoolRate.value) || 0;
+    var smallPoolReturn = smallPoolReturnVal / 100;
+
+    if (years <= 0) {
+      alert("請輸入大於 0 的年期");
+      return;
+    }
+
+    if (!isRecalc) {
+      extraMonthlyInput.value = 0;
+    }
+
+    var extraMonthly = parseFloat(extraMonthlyInput.value) || 0;
+    var monthlyDividend = (principal * bigPoolYield) / 12;
+    var totalMonthlyInvest = monthlyDividend + extraMonthly;
+
+    var totalMonths = years * 12;
+    var monthlySmallRate = smallPoolReturn / 12;
+    var smallPoolFinalValue = 0;
+
+    if (monthlySmallRate > 0) {
+      smallPoolFinalValue = totalMonthlyInvest * ((Math.pow(1 + monthlySmallRate, totalMonths) - 1) / monthlySmallRate);
+    } else {
+      smallPoolFinalValue = totalMonthlyInvest * totalMonths;
+    }
+
+    var totalFinalAsset = principal + smallPoolFinalValue;
+    var totalSelfOutOfPocket = principal + (extraMonthly * totalMonths);
+    var pureProfit = totalFinalAsset - totalSelfOutOfPocket;
+
+    document.getElementById("heroTitle").innerText = years + " 年後大小水庫總水位";
+    document.getElementById("totalFinalValue").innerText = Math.round(totalFinalAsset).toLocaleString() + " 元";
+    document.getElementById("heroCompareNote").innerText = "✨ 扣除投入本金，淨賺了 " + Math.round(pureProfit).toLocaleString() + " 元！";
+
+    document.getElementById("bigPoolPrincipalDisplay").innerText = Math.round(principal).toLocaleString() + " 元";
+    document.getElementById("monthlyDivDisplay").innerText = Math.round(monthlyDividend).toLocaleString() + " 元 / 月";
+
+    document.getElementById("currentRateBadge").innerText = "年化 " + smallPoolReturnVal.toFixed(1) + "%";
+    document.getElementById("totalMonthlyInvestDisplay").innerText = Math.round(totalMonthlyInvest).toLocaleString() + " 元 / 月";
+    document.getElementById("smallPoolFinalDisplay").innerText = Math.round(smallPoolFinalValue).toLocaleString() + " 元";
+
+    var boostHint = document.getElementById("boostHint");
+    if (extraMonthly > 0) {
+      boostHint.innerText = "含大水庫配息 " + Math.round(monthlyDividend).toLocaleString() + " 元 ＋ 自行加碼 " + Math.round(extraMonthly).toLocaleString() + " 元";
+      boostHint.style.color = "#3fb950";
+    } else {
+      boostHint.innerText = "目前純靠大水庫配息流入（無額外自掏腰包）";
+      boostHint.style.color = "#8b949e";
+    }
+
+    document.getElementById("resultSection").style.display = "block";
+    
+    if (shouldScroll) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+
+  mainCalcBtn.addEventListener("click", function() {
+    calculateEngine(false, true);
+  });
+
+  recalcBtn.addEventListener("click", function() {
+    calculateEngine(true, true);
+  });
+</script>
+
+</body>
+</html>
