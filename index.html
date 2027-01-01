@@ -327,16 +327,16 @@
   <div class="target-unit">元</div>
 
   <div class="slider-container">
-    <input type="range" id="cashSlider" class="slider" min="100000" max="10000000" step="100000" value="2000000">
+    <input type="range" id="cashSlider" class="slider" min="0" max="10000000" step="100000" value="2000000">
     <div class="slider-labels">
-      <span>10萬</span>
+      <span>0 元</span>
       <span id="sliderCenterLabel">2,000,000 元</span>
       <span>1,000萬</span>
     </div>
   </div>
 
   <div class="input-group">
-    <input type="number" id="currentCashInput" value="2000000">
+    <input type="number" id="currentCashInput" value="2000000" min="0">
   </div>
 
   <div class="input-group">
@@ -415,7 +415,7 @@
   }
 
   function handleSliderChange() {
-    var val = parseFloat(cashSlider.value) || 0;
+    var val = Math.max(0, parseFloat(cashSlider.value) || 0);
     var formatted = val.toLocaleString();
     document.getElementById("currentCashDisplay").innerText = formatted;
     document.getElementById("sliderCenterLabel").innerText = formatted + " 元";
@@ -427,11 +427,11 @@
   cashSlider.addEventListener("change", handleSliderChange);
 
   currentCashInput.addEventListener("input", function() {
-    var val = parseFloat(this.value) || 0;
+    var val = Math.max(0, parseFloat(this.value) || 0);
     var formatted = val.toLocaleString();
     document.getElementById("currentCashDisplay").innerText = formatted;
     document.getElementById("sliderCenterLabel").innerText = formatted + " 元";
-    cashSlider.value = val;
+    cashSlider.value = Math.min(10000000, val);
     triggerReset();
   });
 
@@ -450,7 +450,7 @@
   });
 
   function calculateEngine(isRecalc, shouldScroll) {
-    var principal = parseFloat(currentCashInput.value) || 0;
+    var principal = Math.max(0, parseFloat(currentCashInput.value) || 0);
     var years = parseInt(targetYears.value) || 0;
     var bigPoolYield = (parseFloat(bigPoolRate.value) || 0) / 100;
     var smallPoolReturnVal = parseFloat(smallPoolRate.value) || 0;
@@ -465,7 +465,7 @@
       extraMonthlyInput.value = 0;
     }
 
-    var extraMonthly = parseFloat(extraMonthlyInput.value) || 0;
+    var extraMonthly = Math.max(0, parseFloat(extraMonthlyInput.value) || 0);
     var monthlyDividend = (principal * bigPoolYield) / 12;
     var totalMonthlyInvest = monthlyDividend + extraMonthly;
 
